@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "ВышBuild",
+    "description": "Выберите локальные файлы для обоих POST-запросов. Первый POST сохраняет submission_id для запроса отчета.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignment_id",
+      "value": "hw-3"
+    },
+    {
+      "key": "submission_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Сдать Go-файл",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(201);",
+              "pm.expect(pm.response.json().status).to.eql(\"passed\");",
+              "pm.collectionVariables.set(\"submission_id\", pm.response.json().submission_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Иван",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "src": "cmd/gateway/main.go",
+              "type": "file"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Сдать файл без исходников",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(201);",
+              "pm.expect(pm.response.json().status).to.eql(\"failed\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Анна",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "src": "README.md",
+              "type": "file"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Получить отчет",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/reports/{{submission_id}}"
+      }
+    },
+    {
+      "name": "Получить сводку",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/assignments/{{assignment_id}}/reports"
+      }
+    },
+    {
+      "name": "Открыть HTML-сводку",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/?assignment_id={{assignment_id}}"
+      }
+    }
+  ]
+}
